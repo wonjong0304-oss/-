@@ -1,39 +1,477 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>주소 → 좌표 변환</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>dukspot 홈 리디자인 + 좌표 도구</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, sans-serif; background: #1a1a2e; color: #fff; padding: 20px; min-height: 100vh; }
-        h1 { margin-bottom: 20px; }
-        .status { padding: 15px; background: #2a2a4e; border-radius: 10px; margin-bottom: 20px; }
-        .progress { color: #007aff; font-weight: bold; }
-        #results { background: #0a0a1a; border-radius: 10px; padding: 15px; font-family: monospace; font-size: 12px; white-space: pre-wrap; max-height: 70vh; overflow-y: auto; }
-        .btn { padding: 12px 24px; background: #007aff; border: none; border-radius: 8px; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; margin-right: 10px; margin-bottom: 10px; }
-        .btn:disabled { background: #666; }
-        .btn.copy { background: #30d158; }
-        .error { color: #ff453a; }
-        .success { color: #30d158; }
+        :root {
+            --bg: #f7f8fb;
+            --surface: #ffffff;
+            --line: #ebedf3;
+            --text: #1d2433;
+            --muted: #7a8398;
+            --brand: #7a4dff;
+            --brand-soft: #f1ebff;
+            --danger: #ff5d8f;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+            display: grid;
+            gap: 24px;
+            padding-bottom: 110px;
+        }
+
+        .topbar {
+            display: grid;
+            grid-template-columns: 120px 1fr auto;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .logo {
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+
+        .logo b { color: var(--brand); }
+
+        .search {
+            background: #eff1f6;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 14px 18px;
+            color: #a1a8b8;
+            font-weight: 500;
+        }
+
+        .icons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icons span {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            display: grid;
+            place-items: center;
+            color: #848ea3;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .hero {
+            background: linear-gradient(127deg, #1f2f68 0%, #2f4aa3 45%, #6248d7 100%);
+            border-radius: var(--radius-lg);
+            color: #fff;
+            padding: clamp(20px, 3vw, 30px);
+            min-height: 260px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            box-shadow: 0 20px 45px #282a4e40;
+        }
+
+        .hero h1 {
+            font-size: clamp(28px, 4vw, 44px);
+            line-height: 1.15;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: #dde7ff;
+            line-height: 1.55;
+            max-width: 52ch;
+        }
+
+        .hero-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .hero-tags span {
+            background: #ffffff20;
+            border: 1px solid #ffffff33;
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .hero-cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+
+        .hero-card {
+            border-radius: 14px;
+            border: 1px solid #ffffff30;
+            min-height: 150px;
+            background: linear-gradient(160deg, #93c0ff 0%, #3a54ac 100%);
+            display: flex;
+            align-items: flex-end;
+            padding: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            text-shadow: 0 2px 8px #000;
+        }
+
+        .hero-card:nth-child(2) {
+            min-height: 190px;
+            background: linear-gradient(160deg, #a8ceff 0%, #4a5dff 40%, #1a1f7b 100%);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            box-shadow: 0 8px 22px #1320460a;
+        }
+
+        .panel h3 {
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .day-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f5f6fb;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .chips span {
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 12px;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            background: #f7f8fb;
+        }
+
+        .chips span.active {
+            background: #171a24;
+            color: #fff;
+            border-color: #171a24;
+        }
+
+        .timeline li {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 28px 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffe6ef;
+            display: grid;
+            place-items: center;
+            color: var(--danger);
+            font-size: 12px;
+        }
+
+        .timeline b {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 2px;
+        }
+
+        .timeline small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .quick {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .quick button {
+            border: 1px solid var(--line);
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 10px 12px;
+            min-width: 76px;
+            color: #69738a;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .section-title small {
+            color: #8a93a8;
+            font-size: 13px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .thumb {
+            height: 166px;
+            background: linear-gradient(145deg, #d5dbe8 0%, #f1f3f8 100%);
+            display: grid;
+            place-items: center;
+            color: #abb4c7;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .card:nth-child(1) .thumb { background: linear-gradient(160deg, #5d4037 0%, #d39f6b 100%); color: #fff; }
+        .card:nth-child(2) .thumb { background: linear-gradient(160deg, #3f2f4c 0%, #9472d4 100%); color: #fff; }
+        .card:nth-child(3) .thumb { background: linear-gradient(160deg, #f4f9ff 0%, #d8f0ff 100%); }
+
+        .card-body {
+            padding: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            padding: 4px 7px;
+            border-radius: 999px;
+            background: #def8ea;
+            color: #188b59;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .card h4 {
+            font-size: 13px;
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .goods .thumb {
+            height: 190px;
+            background: #eceff5;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 16px;
+            width: min(780px, calc(100% - 24px));
+            background: #ffffffde;
+            backdrop-filter: blur(6px);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            padding: 10px;
+            z-index: 10;
+        }
+
+        .bottom-nav div {
+            text-align: center;
+            color: #7f88a0;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .bottom-nav div.active { color: var(--brand); }
+
+        details.tools {
+            background: #131722;
+            color: #fff;
+            border-radius: var(--radius-md);
+            padding: 14px;
+        }
+
+        details.tools summary {
+            cursor: pointer;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .status { padding: 12px; background: #252b3a; border-radius: 10px; margin-bottom: 12px; }
+        .progress { color: #79a5ff; font-weight: bold; }
+        #results { background: #0b0f1a; border-radius: 10px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; white-space: pre-wrap; max-height: 340px; overflow-y: auto; }
+        .btn { padding: 10px 14px; background: #3f6fff; border: none; border-radius: 8px; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; margin-right: 8px; margin-bottom: 10px; }
+        .btn:disabled { background: #6f7380; }
+        .btn.copy { background: #1eae72; }
+        .error { color: #ff7070; }
+        .success { color: #59d38d; }
+
+        @media (max-width: 1100px) {
+            .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .hero { grid-template-columns: 1fr; }
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 760px) {
+            .topbar { grid-template-columns: 1fr auto; }
+            .logo { grid-column: 1 / -1; font-size: 28px; }
+            .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .hero-cards { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-    <h1>🗺 주소 → 좌표 변환</h1>
-    
-    <div class="status">
-        <p>상태: <span id="statusText" class="progress">대기 중</span></p>
-        <p>진행: <span id="progressText">0 / 25</span></p>
+<div class="container">
+    <header class="topbar">
+        <div class="logo">duk<b>spot</b></div>
+        <div class="search">팝업·전시·이벤트 검색</div>
+        <div class="icons"><span>📍</span><span>🔔</span><span>☰</span></div>
+    </header>
+
+    <section class="hero" aria-label="메인 배너">
+        <div>
+            <h1>덕후가 들어오자마자<br/>머물게 되는 첫 화면</h1>
+            <p>현재 페이지 구조를 유지하면서도, 정보 위계가 한눈에 들어오도록 배너/핫랭킹/굿즈 섹션의 강약을 다시 설계했습니다. 과한 연출보단 실제 서비스 톤에 맞춘 밀도 높은 UI를 목표로 했습니다.</p>
+            <div class="hero-tags">
+                <span>오늘 HOT 행사</span>
+                <span>홍대·합정 동선</span>
+                <span>실시간 랭킹</span>
+            </div>
+        </div>
+        <div class="hero-cards" aria-hidden="true">
+            <article class="hero-card">WINTER SCHOOL</article>
+            <article class="hero-card">SOLO LEVELING</article>
+            <article class="hero-card">LIMITED POP-UP</article>
+        </div>
+    </section>
+
+    <div class="main-layout">
+        <aside class="panel">
+            <h3>현재 덕스맛은?</h3>
+            <div class="day-row"><span>오늘 26.02.13.금</span><span>›</span></div>
+            <div class="chips">
+                <span class="active">홍대/신촌</span><span>성수</span><span>여의도</span>
+            </div>
+            <ul class="timeline">
+                <li><span class="dot">📍</span><div><b>나츠메우인장 콜라보 카페</b><small>오픈 8일차 (4일 남음)</small></div></li>
+                <li><span class="dot">📍</span><div><b>은하특급 밀키즈 팝업</b><small>오픈 13일차 (7일 남음)</small></div></li>
+                <li><span class="dot">📍</span><div><b>슈가슈가문 팝업</b><small>오픈 16일차 (11일 남음)</small></div></li>
+            </ul>
+        </aside>
+
+        <main>
+            <div class="quick">
+                <button>예매팁</button>
+                <button>굿즈샵</button>
+                <button>마감임박</button>
+                <button>오픈예정</button>
+                <button>IP랭킹</button>
+            </div>
+
+            <div class="section-title">🔥 HOT 랭킹 <small>더보기 ></small></div>
+            <section class="cards" aria-label="핫 랭킹 카드">
+                <article class="card"><div class="thumb">대표 이미지</div><div class="card-body"><span class="badge">진행중</span><h4>주술회전 팝업 레이드 홍대</h4><div class="meta">홍대 · 1.24 - 2.13</div></div></article>
+                <article class="card"><div class="thumb">대표 이미지</div><div class="card-body"><span class="badge">진행중</span><h4>러브앤딥스페이스 2주년 전시</h4><div class="meta">홍대 · 1.17 - 2.15</div></div></article>
+                <article class="card"><div class="thumb">대표 이미지</div><div class="card-body"><span class="badge">진행중</span><h4>치이카와 베이비 팝업</h4><div class="meta">합정 · 2.04 - 2.19</div></div></article>
+                <article class="card"><div class="thumb">대표 이미지</div><div class="card-body"><span class="badge">진행중</span><h4>은하특급 밀키즈 서브카페</h4><div class="meta">홍대 · 2.01 - 2.20</div></div></article>
+                <article class="card"><div class="thumb">대표 이미지</div><div class="card-body"><span class="badge">진행중</span><h4>이브 생일 우주다스타 콜라보</h4><div class="meta">홍대 · 2.20 - 3.23</div></div></article>
+            </section>
+
+            <div class="section-title">🛍 상시 굿즈샵 <small>더보기 ></small></div>
+            <section class="cards goods" aria-label="상시 굿즈 카드">
+                <article class="card"><div class="thumb">이미지 준비중</div><div class="card-body"><h4>애니메이트 홍대점</h4><div class="meta">홍대 · 상시 운영</div></div></article>
+                <article class="card"><div class="thumb">이미지 준비중</div><div class="card-body"><h4>애니세카이 홍대점</h4><div class="meta">홍대 · 상시 운영</div></div></article>
+                <article class="card"><div class="thumb">이미지 준비중</div><div class="card-body"><h4>안서당</h4><div class="meta">홍대 · 상시 운영</div></div></article>
+                <article class="card"><div class="thumb">이미지 준비중</div><div class="card-body"><h4>피규어프레소 FP점</h4><div class="meta">홍대 · 상시 운영</div></div></article>
+                <article class="card"><div class="thumb">이미지 준비중</div><div class="card-body"><h4>JS스토어</h4><div class="meta">홍대 · 상시 운영</div></div></article>
+            </section>
+        </main>
     </div>
-    
-    <button class="btn" id="startBtn" onclick="startConversion()">🚀 변환 시작</button>
-    <button class="btn copy" id="copyBtn" onclick="copyResults()" style="display:none;">📋 결과 복사</button>
-    
-    <div id="results">변환 결과가 여기에 표시됩니다...</div>
+
+    <details class="tools">
+        <summary>🗺 운영자 도구: 주소 → 좌표 변환</summary>
+
+        <div class="status">
+            <p>상태: <span id="statusText" class="progress">대기 중</span></p>
+            <p>진행: <span id="progressText">0 / 25</span></p>
+        </div>
+
+        <button class="btn" id="startBtn" onclick="startConversion()">🚀 변환 시작</button>
+        <button class="btn copy" id="copyBtn" onclick="copyResults()" style="display:none;">📋 결과 복사</button>
+
+        <div id="results">변환 결과가 여기에 표시됩니다...</div>
+    </details>
+</div>
+
+<nav class="bottom-nav" aria-label="하단 네비게이션">
+    <div class="active">홈</div>
+    <div>검색</div>
+    <div>IP</div>
+    <div>저장</div>
+    <div>내정보</div>
+</nav>
 
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDOht0k-HMZ1V2kLPMj3Ho627PGoNgWkAg&libraries=places&callback=initGeocoder" async defer></script>
 <script>
-// PDF 기반 정확한 주소 목록
 const shops = [
     {id:1, name:"애니메이트 홍대점", address:"서울 마포구 양화로 188 AK플라자 5층"},
     {id:2, name:"애니세카이 홍대점", address:"서울 마포구 어울마당로 155-1 완빌딩 2층"},
@@ -74,35 +512,23 @@ async function startConversion() {
     document.getElementById('startBtn').disabled = true;
     document.getElementById('statusText').textContent = '변환 중...';
     results = [];
-    
+
     for (let i = 0; i < shops.length; i++) {
         const shop = shops[i];
         document.getElementById('progressText').textContent = `${i + 1} / ${shops.length}`;
-        
+
         try {
             const coords = await geocodeAddress(shop.address);
-            results.push({
-                ...shop,
-                lat: coords.lat,
-                lng: coords.lng,
-                status: 'success'
-            });
+            results.push({...shop, lat: coords.lat, lng: coords.lng, status: 'success'});
             updateResults();
         } catch (error) {
-            results.push({
-                ...shop,
-                lat: null,
-                lng: null,
-                status: 'error',
-                error: error.message
-            });
+            results.push({...shop, lat: null, lng: null, status: 'error', error: error.message});
             updateResults();
         }
-        
-        // API 속도 제한 방지
+
         await new Promise(resolve => setTimeout(resolve, 300));
     }
-    
+
     document.getElementById('statusText').textContent = '✅ 완료!';
     document.getElementById('copyBtn').style.display = 'inline-block';
     generateFinalCode();
@@ -110,12 +536,9 @@ async function startConversion() {
 
 function geocodeAddress(address) {
     return new Promise((resolve, reject) => {
-        geocoder.geocode({ address: address }, (results, status) => {
+        geocoder.geocode({ address }, (results, status) => {
             if (status === 'OK' && results[0]) {
-                resolve({
-                    lat: results[0].geometry.location.lat(),
-                    lng: results[0].geometry.location.lng()
-                });
+                resolve({ lat: results[0].geometry.location.lat(), lng: results[0].geometry.location.lng() });
             } else {
                 reject(new Error(status));
             }
@@ -138,23 +561,22 @@ function updateResults() {
 function generateFinalCode() {
     let code = '\n\n========== 📋 복사할 코드 ==========\n\n';
     code += 'const shops = [\n';
-    
+
     results.forEach(r => {
         if (r.status === 'success') {
             code += `    {id:${r.id},name:"${r.name}",lat:${r.lat.toFixed(5)},lng:${r.lng.toFixed(5)}},\n`;
         }
     });
-    
+
     code += '];\n';
     code += '\n====================================\n';
-    
     document.getElementById('results').innerHTML += code;
 }
 
 function copyResults() {
     const text = document.getElementById('results').innerText;
     navigator.clipboard.writeText(text);
-    alert('📋 복사됨! Claude에게 붙여넣기 해줘');
+    alert('📋 복사됨!');
 }
 </script>
 </body>
